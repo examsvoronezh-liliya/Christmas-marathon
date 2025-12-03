@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Advent Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0a3d2f;
+            background-image: radial-gradient(#1a5d48 2px, transparent 2px);
+            background-size: 40px 40px;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 25px 0;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #c62828;
+            font-size: 3.2rem;
+            text-shadow: 3px 3px 0 #ffd54f, 6px 6px 0 rgba(0, 0, 0, 0.2);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            font-family: 'Georgia', serif;
+        }
+        
+        .subtitle {
+            color: #ffeb3b;
+            font-size: 1.4rem;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+        
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 1.5rem;
+            opacity: 0.8;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+        
+        .tree {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            height: 150px;
+            z-index: 5;
+        }
+        
+        .tree-top {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 60px solid #2e7d32;
+            top: 0;
+            left: 20px;
+        }
+        
+        .tree-middle {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 70px solid #388e3c;
+            top: 40px;
+            left: 10px;
+        }
+        
+        .tree-bottom {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 80px solid #43a047;
+            top: 90px;
+            left: 0;
+        }
+        
+        .tree-trunk {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background-color: #5d4037;
+            bottom: 0;
+            left: 50px;
+        }
+        
+        .star {
+            position: absolute;
+            top: -20px;
+            left: 55px;
+            color: #ffd54f;
+            font-size: 2rem;
+            z-index: 6;
+            text-shadow: 0 0 10px #ffeb3b;
+            animation: twinkle 2s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            from { opacity: 0.7; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .calendar-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 8px solid #c62828;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+        
+        .calendar-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #c62828, #ff8a80, #c62828);
+            z-index: 2;
+        }
+        
+        .calendar-container::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #c62828, #ff8a80, #c62828);
+            z-index: 2;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            position: relative;
+            z-index: 10;
+        }
+        
+        th {
+            background-color: #2e7d32;
+            color: white;
+            padding: 18px 10px;
+            text-align: center;
+            font-size: 1.4rem;
+            border: 2px solid #1b5e20;
+            position: relative;
+            font-family: 'Georgia', serif;
+        }
+        
+        th::after {
+            content: "🎄";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+        
+        th:first-child::before {
+            content: "🎅";
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+        
+        td {
+            border: 2px solid #c8e6c9;
+            padding: 15px;
+            vertical-align: top;
+            height: 180px;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        td:hover {
+            background-color: #f1f8e9;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-number {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: #c62828;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .content {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            height: 140px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .content::-webkit-scrollbar-thumb {
+            background: #c62828;
+            border-radius: 10px;
+        }
+        
+        .category {
+            font-weight: bold;
+            color: #2e7d32;
+            display: block;
+            margin-top: 8px;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed #a5d6a7;
+            padding-bottom: 3px;
+        }
+        
+        .category:first-of-type {
+            margin-top: 0;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: white;
+            font-size: 1.1rem;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: "🎁";
+            font-size: 1.5rem;
+            margin-right: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .lights {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            overflow: hidden;
+            z-index: 3;
+        }
+        
+        .light {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            animation: lightFlash 1.5s infinite alternate;
+        }
+        
+        @keyframes lightFlash {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                font-size: 0.85rem;
+            }
+            
+            th {
+                font-size: 1.2rem;
+                padding: 15px 5px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .calendar-container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .tree {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            td {
+                height: 220px;
+            }
+            
+            .content {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tree">
+        <div class="tree-top"></div>
+        <div class="tree-middle"></div>
+        <div class="tree-bottom"></div>
+        <div class="tree-trunk"></div>
+        <div class="star">★</div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>Christmas Advent Calendar</h1>
+            <div class="subtitle">December Teaching Activities & Lesson Plans</div>
+        </div>
+        
+        <div class="calendar-container">
+            <div class="lights" id="christmasLights"></div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Mon</th>
+                        <th>Tue</th>
+                        <th>Wed</th>
+                        <th>Thur</th>
+                        <th>Fri</th>
+                        <th>Sat</th>
+                        <th>Sun</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="day-number">1</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> outdoor/indoor winter activities (tasks to practice online and offline lesson)
+                                <span class="category">Teens:</span> Christmas Acrostic
+                                <span class="category">Adults:</span> Christmas Shopping
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">2</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Classroom decorations ideas
+                                <span class="category">Teens:</span> Santa's Christmas Night Adventure
+                                <span class="category">Adults:</span> Warm up advent calendar +
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">3</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Useful worksheets to use in December
+                                <span class="category">Teens:</span> Hey, Deer! (animated movie A1-A2)
+                                <span class="category">Teens/adults:</span> Christmas traditions from around the world. Short lesson plan
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">4</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Best activities for your Christmas Party
+                                <span class="category">Teens:</span> Good Deeds Calendar (and ideas)+
+                                <span class="category">Adults:</span> Christmas DIY ideas
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">5</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> The Mitten (animated story and activities)
+                                <span class="category">Teens:</span> Christmas idioms (activities for your lesson with B1-B2 students)
+                                <span class="category">Adults:</span> *Extr@ English Christmas *Video lesson
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">6</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Christmas craft ideas to go with some songs
+                                <span class="category">Teens:</span> Christmas Articles board game+
+                                <span class="category">Teens/Adults:</span> New Year Gifts Speaking project
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">7</div>
+                            <div class="content">
+                                <span class="category">YLE/Teens:</span> Let's practise prepositions of place
+                                <span class="category">Teens:</span> 6 minute English - the perfect Santa listening activities and plan
+                                <span class="category">Adults:</span> Christmas interior designers. Lesson ideas
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="day-number">8</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Arctic Christmas (Animated book and activities)
+                                <span class="category">Teens:</span> Snowflakes games (present Simple VS present Continuous (A2) and Past Simple VS Past Continuous)+
+                                <span class="category">Adults:</span> Seasonal stories
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">9</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Chants and extra ideas to use in class
+                                <span class="category">Teens:</span> Christmas shapes and patterns: Christmas tree picture dictation
+                                <span class="category">Adults:</span> Name 3 - interactive speaking game+
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">10</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Board-game for pre-A1
+                                <span class="category">Teens:</span> Grammar Maze (Past Simple VS Past Perfect)+
+                                <span class="category">Adults:</span> Christmas Advertising
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">11</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Board-game quest
+                                <span class="category">Teens:</span> Clock Quest+
+                                <span class="category">Adults:</span> Christmas Cocktail Party
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">12</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Quest Lost Christmas
+                                <span class="category">Teens:</span> An English Christmas (Video)
+                                <span class="category">Adults:</span> Connect Four Interactive game
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">13</div>
+                            <div class="content">
+                                <span class="category">YLE/Teens:</span> Christmas Treasure Hunt Clues
+                                <span class="category">Teens:</span> On the scale of salads+ (warm up)
+                                <span class="category">Adults:</span> Some commercials and LPs from the website filmenglish.com
+                            </div>
+                        </td>
+                        <td>
+                            <div class="day-number">14</div>
+                            <div class="content">
+                                <span class="category">YLE:</span> Curious George (cartoon and activities)
+                                <span class="category">Teens:</span> Quest B2. Lost Christmas
+                                <span class="category">Adults:</span> The Grumpy Guide to Christmas
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            Merry Christmas & Happy Teaching! May your December lessons be filled with joy and learning.
+        </div>
+    </div>
+
+    <script>
+        // Create snowflakes
+        function createSnowflakes() {
+            const snowflakeContainer = document.body;
+            const snowflakeCount = 50;
+            
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = '❄';
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                snowflake.style.animationDelay = (Math.random() * 5) + 's';
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                snowflake.style.opacity = (Math.random() * 0.5 + 0.3).toString();
+                snowflakeContainer.appendChild(snowflake);
+            }
+        }
+        
+        // Create Christmas lights
+        function createChristmasLights() {
+            const lightsContainer = document.getElementById('christmasLights');
+            const lightCount = 20;
+            const colors = ['#ff0000', '#00ff00', '#ffff00', '#ff00ff', '#00ffff', '#ff9900'];
+            
+            for (let i = 0; i < lightCount; i++) {
+                const light = document.createElement('div');
+                light.className = 'light';
+                light.style.left = (i / lightCount * 100) + '%';
+                light.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                light.style.animationDelay = (Math.random() * 2) + 's';
+                lightsContainer.appendChild(light);
+            }
+        }
+        
+        // Add ornaments to the table cells
+        function addOrnaments() {
+            const cells = document.querySelectorAll('td');
+            const ornamentIcons = ['🔴', '🟢', '🟡', '🔵', '⭐', '🎀', '🎄'];
+            
+            cells.forEach(cell => {
+                // Add 1-3 ornaments per cell
+                const ornamentCount = Math.floor(Math.random() * 3) + 1;
+                
+                for (let i = 0; i < ornamentCount; i++) {
+                    const ornament = document.createElement('div');
+                    ornament.style.position = 'absolute';
+                    ornament.style.fontSize = '1rem';
+                    ornament.style.top = (Math.random() * 80 + 10) + '%';
+                    ornament.style.left = (Math.random() * 80 + 5) + '%';
+                    ornament.style.zIndex = '1';
+                    ornament.style.opacity = '0.7';
+                    ornament.innerHTML = ornamentIcons[Math.floor(Math.random() * ornamentIcons.length)];
+                    cell.appendChild(ornament);
+                }
+            });
+        }
+        
+        // Initialize all effects when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createSnowflakes();
+            createChristmasLights();
+            addOrnaments();
+            
+            // Add some interactive effect when clicking on a day
+            const days = document.querySelectorAll('.day-number');
+            days.forEach(function(day) {
+                day.addEventListener('click', function() {
+                    this.style.transform = 'scale(1.2)';
+                    this.style.backgroundColor = '#ff8a80';
+                    var self = this;
+                    setTimeout(function() {
+                        self.style.transform = 'scale(1)';
+                        self.style.backgroundColor = '#c62828';
+                    }, 300);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
